@@ -9,7 +9,6 @@ omit = */__init__*
        */urls.py
        */admin.py
        */apps.py
-       */models.py
 
 
 # Show missing tabs, exclude lines from coverage counting:
