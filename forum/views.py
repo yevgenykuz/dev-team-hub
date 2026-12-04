@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -40,8 +40,8 @@ class PostListView(ListView):
         # use sessions to prevent the same user refreshing the page counting as multiple views:
         session_key = 'viewed_topic_{}'.format(self.topic.pk)
         if not self.request.session.get(session_key, False):
-            self.topic.views += 1
-            self.topic.save()
+            Topic.objects.filter(pk=self.topic.pk).update(views=F('views') + 1)
+            self.topic.refresh_from_db(fields=['views'])
             self.request.session[session_key] = True
 
         context = super().get_context_data(**kwargs)
@@ -51,7 +51,7 @@ class PostListView(ListView):
     def get_queryset(self):
         topic = get_object_or_404(Topic, category__slug=self.kwargs.get('category_slug'),
                                   slug=self.kwargs.get('topic_slug'))
-        queryset = topic.post_set.order_by('last_updated')
+        queryset = topic.post_set.order_by('last_updated', 'pk')
         # noinspection PyAttributeOutsideInit
         self.topic = topic
         return queryset

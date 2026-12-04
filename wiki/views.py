@@ -1,7 +1,13 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404, redirect
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from wiki.models import Entry, Section
+
+
+def _visible_entries(user):
+    """Published entries, plus unpublished ones for staff (to preview them)."""
+    return Entry.objects.all() if user.is_staff else Entry.objects.filter(publish=True)
 
 
 @require_http_methods(["GET"])
@@ -17,7 +23,7 @@ def wiki(request):
 @require_http_methods(["GET"])
 def entry(request, entry_slug):
     template_name = 'wiki/wiki_entry.html'
-    returned_entry = get_object_or_404(Entry, slug=entry_slug)
+    returned_entry = get_object_or_404(_visible_entries(request.user), slug=entry_slug)
     entry_custom_fields_per_type = {}
     for custom_field_type in returned_entry.custom_fields_presentation_order.all():
         custom_fields_of_given_type = []
@@ -30,17 +36,17 @@ def entry(request, entry_slug):
                    'favorite_by': returned_entry.favorite_by.all()})
 
 
-@require_http_methods(["GET"])
+@login_required
+@require_POST
 def add_entry_as_favorite(request, entry_slug):
-    wiki_entry = Entry.objects.get(slug=entry_slug)
+    wiki_entry = get_object_or_404(_visible_entries(request.user), slug=entry_slug)
     wiki_entry.favorite_by.add(request.user)
-    wiki_entry.save()
     return redirect('wiki_entry', entry_slug=entry_slug)
 
 
-@require_http_methods(["GET"])
+@login_required
+@require_POST
 def remove_entry_as_favorite(request, entry_slug):
-    wiki_entry = Entry.objects.get(slug=entry_slug)
+    wiki_entry = get_object_or_404(Entry, slug=entry_slug)
     wiki_entry.favorite_by.remove(request.user)
-    wiki_entry.save()
     return redirect('wiki_entry', entry_slug=entry_slug)

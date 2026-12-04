@@ -36,8 +36,9 @@ class Article(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
-        # update slug field when saving from admin:
-        self.slug = slugify(self.title) + '-' + str(datetime.date.today())
+        # The slug is set once, on creation, so article URLs never change:
+        if not self.slug:
+            self.slug = slugify(self.title) + '-' + str(datetime.date.today())
         super(Article, self).save(*args, **kwargs)
 
     def get_absolute_url(self):
