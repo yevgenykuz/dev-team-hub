@@ -1,10 +1,13 @@
 import math
+import uuid
 
-from ckeditor.fields import RichTextField
 from django.contrib.auth.models import User
-from django.db import models
+from django.db import models, transaction
+from django.db.models import Q
 from django.template.defaultfilters import slugify
 from django.urls import reverse
+
+from hub.rich_text import RichTextField, sanitize_html
 
 # Used for pagination in views and calculations here:
 PAGE_LIMIT = 8
@@ -55,9 +58,17 @@ class Topic(models.Model):
         return self.subject
 
     def save(self, *args, **kwargs):
-        # update slug field when saving:
-        self.slug = slugify(self.subject) + '-' + str(self.pk)
-        super(Topic, self).save(*args, **kwargs)
+        if self.pk is not None:
+            # The slug is set once, on creation, so topic URLs never change:
+            super().save(*args, **kwargs)
+            return
+        # The slug ends with the primary key, which only exists after the first insert. Insert with a unique
+        # placeholder slug, then set the real one in the same transaction:
+        with transaction.atomic():
+            self.slug = uuid.uuid4().hex
+            super().save(*args, **kwargs)
+            self.slug = f"{slugify(self.subject)[:280]}-{self.pk}"
+            super().save(update_fields=['slug'])
 
     def get_absolute_url(self):
         return reverse("posts_of_topic", args=[self.category.slug, self.slug])
@@ -97,14 +108,17 @@ class Post(models.Model):
     def __str__(self):
         return f"{self.body[:50]}..." if len(self.body) > 50 else self.body
 
+    def save(self, *args, **kwargs):
+        # Forum posts are written by any signed-up user: always store sanitized HTML, whichever code path saves it.
+        self.body = sanitize_html(self.body)
+        super().save(*args, **kwargs)
+
     def get_absolute_url(self):
         topic_url = reverse('posts_of_topic',
                             kwargs={'category_slug': self.topic.category.slug,
                                     'topic_slug': self.topic.slug})
-        post_location = 1
-        posts = self.topic.post_set.all()
-        for post in posts:
-            if post.pk is self.pk:
-                break
-            post_location += 1
+        # Position of this post in the topic, in the same order as the topic page (see PostListView):
+        post_location = self.topic.post_set.filter(
+            Q(last_updated__lt=self.last_updated) | Q(last_updated=self.last_updated, pk__lte=self.pk)
+        ).count()
         return f"{topic_url}?page={math.ceil(post_location / PAGE_LIMIT)}#{self.pk}"

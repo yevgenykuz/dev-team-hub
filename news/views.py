@@ -25,5 +25,7 @@ class NewsListView(ListView):
 @require_http_methods(["GET"])
 def article(request, article_slug):
     # get article_slug parameter to render the needed article
-    returned_article = get_object_or_404(Article, slug=article_slug)
+    # Unpublished articles are visible to staff only (to preview them):
+    articles = Article.objects.all() if request.user.is_staff else Article.objects.filter(publish=True)
+    returned_article = get_object_or_404(articles, slug=article_slug)
     return render(request, 'news/article.html', {'article': returned_article})

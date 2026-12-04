@@ -1,8 +1,6 @@
 {% load widget_tweaks %}
-{% load static %}
-<!-- ckeditor JavaScripts -->
-<script type="text/javascript" src="{% static "ckeditor/ckeditor-init.js" %}"></script>
-<script type="text/javascript" src="{% static "ckeditor/ckeditor/ckeditor.js" %}"></script>
+<!-- form assets (rich text editor import map, scripts and styles) -->
+{{ form.media }}
 
 <!-- form errors: -->
 {% if form.non_field_errors %}

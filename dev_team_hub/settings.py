@@ -5,7 +5,6 @@ Django settings for dev-team-hub project.
 import os
 
 import dj_database_url
-import raven
 from decouple import config, Csv
 from django.utils.log import DEFAULT_LOGGING
 
@@ -15,13 +14,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Debug mode:
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-# Admins and managers list for error reporting if DEBUG=False:
-TEMP_ADMINS = config('ADMINS', default='', cast=Csv())
-TEMP_MANAGERS = config('MANAGERS', default='', cast=Csv())
-ADMINS = [(name, email) for name, email in zip(TEMP_ADMINS[0::2], TEMP_ADMINS[1::2])]  # 500 errors
-MANAGERS = [(name, email) for name, email in zip(TEMP_MANAGERS[0::2], TEMP_MANAGERS[1::2])]  # 404 errors
+# Admins and managers email lists for error reporting if DEBUG=False:
+ADMINS = config('ADMINS', default='', cast=Csv())  # 500 errors
+MANAGERS = config('MANAGERS', default='', cast=Csv())  # 404 errors
 
-# Logging and sentry:
+# Logging:
 LOG_LEVEL = config('LOG_LEVEL', default='INFO')
 LOGGING = {
     'version': 1,
@@ -44,10 +41,6 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose'
         },
-        'sentry': {
-            'level': 'WARNING',
-            'class': 'raven.contrib.django.raven_compat.handlers.SentryHandler',
-        },
         'local_file': {
             'level': LOG_LEVEL,
             'filters': ['require_debug_false'],
@@ -62,30 +55,28 @@ LOGGING = {
     },
     'loggers': {
         '': {
-            'handlers': ['console', 'mail_admins', 'sentry', 'local_file'],
+            'handlers': ['console', 'mail_admins', 'local_file'],
             'level': LOG_LEVEL,
         },
         'django.server': {
-            'handlers': ['django.server', 'sentry', 'local_file'],
+            'handlers': ['django.server', 'local_file'],
             'level': 'INFO',
             'propagate': False,
         },
     }
 }
 
-RAVEN_CONFIG = {
-    'dsn': config('SENTRY_DSN', default=''),
-    'release': raven.fetch_git_sha(BASE_DIR),
-}
-
 # Security:
 SECRET_KEY = config('SECRET_KEY')
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
-# X_FRAME_OPTIONS = 'DENY'
-# CSRF_COOKIE_SECURE = True
-# SESSION_COOKIE_SECURE = True
-# SECURE_CONTENT_TYPE_NOSNIFF = True
-# SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = 'DENY'
+# Enable when the site is served over HTTPS (see `python manage.py check --deploy`):
+SECURE_SSL = config('SECURE_SSL', default=False, cast=bool)
+if SECURE_SSL:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=3600, cast=int)
 
 # Application definition
 INSTALLED_APPS = [
@@ -97,9 +88,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
 
-    'django_nose',
-    'raven.contrib.django.raven_compat',
-    'ckeditor',
+    'django_prose_editor',
     'widget_tweaks',
 
     'hub.apps.HubConfig',
@@ -166,7 +155,6 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'America/Chicago'
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
@@ -193,12 +181,5 @@ DEFAULT_FROM_EMAIL = config('EMAIL_FROM', default='Dev Team <DevTeam@company.com
 SERVER_EMAIL = config('SERVER_EMAIL', default='Dev Team Hub <DevTeamSite@company.com>')
 EMAIL_SUBJECT_PREFIX = config('EMAIL_ERROR_REPORT_PREFIX', default='[Dev Team Hub] ')
 
-# Testing:
-# Use nose to run all tests
-TEST_RUNNER = 'django_nose.NoseTestSuiteRunner'
-# Tell nose to measure coverage
-NOSE_ARGS = [
-    '--with-coverage',
-    '--cover-erase',
-    '--cover-package=hub,news,wiki,forum',
-]
+# Primary key type for models that don't set one:
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'

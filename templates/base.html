@@ -116,8 +116,11 @@
                                         class="fas fa-sliders-h"></i></a>
                             {% endif %}
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="{% url 'logout' %}">Log out <i
-                                    class="fas fa-sign-out-alt"></i></a>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">Log out <i
+                                        class="fas fa-sign-out-alt"></i></button>
+                            </form>
                         </div>
                     </li>
                 </ul>
@@ -148,7 +151,7 @@
 
 <!-- Footer container -->
 <footer class="footer bg-sc-dark-gray text-light">
-    &copy; 2023 {% site_name request %} <a class="text-light" href="#"><i class="fas fa-angle-double-up"></i></a>
+    &copy; {% now "Y" %} {% site_name request %} <a class="text-light" href="#"><i class="fas fa-angle-double-up"></i></a>
 </footer>
 
 

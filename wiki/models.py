@@ -1,4 +1,4 @@
-from ckeditor.fields import RichTextField
+from hub.rich_text import RichTextField
 from django.contrib.auth.models import User
 from django.db import models
 from django.urls import reverse
@@ -47,7 +47,7 @@ class CustomField(models.Model):
 
     def save(self, *args, **kwargs):
         # update slug field when saving from admin:
-        self.slug = self.type.slug + "-" + slugify(self.name)
+        self.slug = f"{self.type.slug}-{slugify(self.name)}" if self.type is not None else slugify(self.name)
         super(CustomField, self).save(*args, **kwargs)
 
 
@@ -72,12 +72,8 @@ class Section(models.Model):
 
     def get_absolute_url(self):
         wiki_url = reverse("wiki")
-        wiki_sections = Section.objects.all()
-        section_location = 0
-        for section in wiki_sections:
-            if section.pk is self.pk:
-                break
-            section_location += 1
+        # The carousel slide number is this section's position in the default section ordering:
+        section_location = list(Section.objects.values_list('pk', flat=True)).index(self.pk)
         return f"{wiki_url}?slide={section_location}"
 
 
@@ -110,11 +106,11 @@ class Entry(models.Model):
         verbose_name_plural = "entries"
 
     def __str__(self):
-        return f"[{self.section.name}] {self.name}"
+        return f"[{self.section.name}] {self.name}" if self.section is not None else self.name
 
     def save(self, *args, **kwargs):
         # update slug field when saving from admin:
-        self.slug = self.section.slug + "-" + slugify(self.name)
+        self.slug = f"{self.section.slug}-{slugify(self.name)}" if self.section is not None else slugify(self.name)
         super(Entry, self).save(*args, **kwargs)
 
     def get_absolute_url(self):
