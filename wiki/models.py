@@ -1,4 +1,4 @@
-from ckeditor.fields import RichTextField
+from hub.rich_text import RichTextField
 from django.contrib.auth.models import User
 from django.db import models
 from django.urls import reverse

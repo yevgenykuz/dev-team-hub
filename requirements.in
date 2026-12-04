@@ -1,0 +1,9 @@
+# Top-level runtime dependencies. Edit this file, then regenerate requirements.txt with:
+#   pip-compile --generate-hashes --strip-extras requirements.in
+Django==6.1.4
+psycopg[binary]==3.3.9
+python-decouple==3.8
+dj-database-url==3.1.2
+django-prose-editor[sanitize]==0.30.0
+django-js-asset==5.0.0
+django-widget-tweaks==1.6.0
