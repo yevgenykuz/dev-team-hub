@@ -1,0 +1,61 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest Python supported by Django 6.1, and the newest:
+        python-version: ["3.12", "3.15"]
+
+    services:
+      db:
+        # Same image as compose.yaml, pinned by digest:
+        image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+        env:
+          POSTGRES_USER: u_devteamhub
+          POSTGRES_PASSWORD: devteamhub
+          POSTGRES_DB: devteamhub
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U u_devteamhub -d devteamhub"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies (hash-checked)
+        run: python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+
+      - name: Configure
+        run: |
+          cp .env.example .env
+          echo "SECRET_KEY=ci-$(python -c 'import secrets; print(secrets.token_urlsafe(40))')" >> .env
+
+      - name: Check project and migrations
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run tests
+        run: |
+          coverage run manage.py test
+          coverage report
