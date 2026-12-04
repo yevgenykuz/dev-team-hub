@@ -17,7 +17,7 @@ The site contains 3 basic sections - news, wiki and forum. Read more about them 
 
 .. class:: no-web no-pdf
 
-|travis_ci| |coverage|
+|tests|
 
 -----
 
@@ -47,100 +47,76 @@ Deployment (as a development server)
 
 This project requires:
 
-* Python 3.6
-* PostgreSQL DB for full text search
-* Everything in `requirements.txt <https://github.com/yevgenykuz/dev-team-hub/blob/master/requirements.txt>`_
-
-
-On Ubuntu, follow the following steps (other OS - same process, different commands):
-
-Install PostgresSQL DB
-----------------------
-
-Get it:
-
-.. code-block:: bash
-
-    # linux:
-    sudo apt-get -y install postgresql postgresql-contrib python-psycopg2 libpq-dev
-    # mac with brew:
-    brew install postgresql
-    brew services run postgresql
-    # You can also run "brew services start postgresql" to have it start at boot
-    # or run "/usr/local/opt/postgresql@14/bin/postgres -D /usr/local/var/postgres"
-    # to see the DB logs in terminal
-
-    
-Set it up:
-
-.. code-block:: bash
-
-    # linux:
-    sudo su - postgres
-    # create a db user and password and allow DB creation for django test suite
-    createuser u_devteamhub
-    psql -c "ALTER USER u_devteamhub WITH PASSWORD 'YOURSUPERSECRETPASSWORD'"
-    psql -c "ALTER USER u_devteamhub CREATEDB"
-    # create db for local server
-    createdb devteamhub --owner u_devteamhub
-    exit
-
-    # macos, if you installed postgresql with brew and using psql:
-    psql postgres
-    # create a db user and password and allow DB creation for django test suite
-    CREATE ROLE u_devteamhub WITH LOGIN PASSWORD 'YOURSUPERSECRETPASSWORD';
-    ALTER ROLE u_devteamhub CREATEDB;
-    # create db for local server
-    CREATE DATABASE devteamhub WITH OWNER 'u_devteamhub';
-    \q
+* Python 3.12 or newer
+* Docker (with Docker Compose), to run the PostgreSQL database. PostgreSQL is needed for full text search, and you
+  don't have to install it on your machine
+* Everything in `requirements.txt <https://github.com/yevgenykuz/dev-team-hub/blob/main/requirements.txt>`_
 
 Clone the source code
 ---------------------
 
-In your working folder (your home folder, for example)
+.. code-block:: bash
+
+    git clone https://github.com/yevgenykuz/dev-team-hub.git
+    cd dev-team-hub
+
+Start the database
+------------------
+
+``compose.yaml`` runs PostgreSQL in a container, listening on ``127.0.0.1:5433``. Its data is kept in a Docker volume:
 
 .. code-block:: bash
 
-    git clone https://github.com/yevgenykuz/dev-team-hub.git 
+    docker compose up -d --wait
+    # stop it with "docker compose down" (add "-v" to also delete the data)
 
 Configure your project
 ----------------------
 
-| This project uses `python-decouple <https://pypi.python.org/pypi/python-decouple>`_ and
-  `dj-database-url <https://pypi.python.org/pypi/dj-database-url>`_ to organize django settings.
-| You need to create a local .env file and edit it before running the server.
-| Use the provided .travis.env file as reference.
-| For basic usage, you must have the following settings (using the db username and password from
-  `Install PostgreSQL DB`_):
+| This project uses `python-decouple <https://pypi.org/project/python-decouple/>`_ and
+  `dj-database-url <https://pypi.org/project/dj-database-url/>`_ to organize django settings.
+| Copy ``.env.example`` to ``.env``. Its database settings match ``compose.yaml``. Set your own ``SECRET_KEY``:
 
 .. code-block:: bash
 
-    # in your .env file
-    DEBUG=True
-    SECRET_KEY=YOURSUPERSECRETKEY
-    ALLOWED_HOSTS=.localhost,127.0.0.1
-    DATABASE_URL=postgres://u_devteamhub:YOURSUPERSECRETPASSWORD@localhost:5432/devteamhub
-    LOG_LEVEL=INFO
+    cp .env.example .env
+    # generate a secret key and paste it into .env:
+    python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+
+Install the dependencies
+------------------------
+
+Dependencies are pinned with SHA-256 hashes, so pip refuses any package file that doesn't match:
+
+.. code-block:: bash
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+
+To add or upgrade a dependency, edit ``requirements.in`` (or ``requirements-dev.in``) and regenerate the pinned file
+with the command at the top of that file.
 
 Run it as a Django server
 -------------------------
 
-Make sure you have all python dependencies installed (i recommend using
-`virutalenv <https://pypi.python.org/pypi/virtualenv>`_):
-
 .. code-block:: bash
 
-    # inside the folder you've just cloned:
-    pip install -r requirements.txt
-
-Now run it as a Django development server:
-
-.. code-block:: bash
-
-    # inside the folder you've just cloned:
     python manage.py migrate
     python manage.py createsuperuser
     python manage.py runserver
+
+Run the tests
+-------------
+
+With the database container running:
+
+.. code-block:: bash
+
+    coverage run manage.py test
+    coverage report
+
+The same tests run on every push and pull request with GitHub Actions.
 
 Meta
 ====
@@ -153,15 +129,11 @@ Authors
 License
 -------
 
-`MIT License <https://github.com/yevgenykuz/dev-team-hub/blob/master/LICENSE>`_
+`MIT License <https://github.com/yevgenykuz/dev-team-hub/blob/main/LICENSE>`_
 
 -----
 
 
-.. |travis_ci| image:: https://travis-ci.org/yevgenykuz/dev-team-hub.svg?branch=master
-    :target: https://travis-ci.org/yevgenykuz/dev-team-hub
-    :alt: Travis CI
-
-.. |coverage| image:: https://coveralls.io/repos/github/yevgenykuz/dev-team-hub/badge.svg?branch=master
-    :target: https://coveralls.io/github/yevgenykuz/dev-team-hub?branch=master
-    :alt: Test coverage
+.. |tests| image:: https://github.com/yevgenykuz/dev-team-hub/actions/workflows/tests.yml/badge.svg?branch=main
+    :target: https://github.com/yevgenykuz/dev-team-hub/actions/workflows/tests.yml
+    :alt: Tests
