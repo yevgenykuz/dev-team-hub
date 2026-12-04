@@ -32,12 +32,12 @@ class SearchViewTests(TestCase):
 
     def test_false_search_for_news_article(self):
         response = self.client.get(reverse('search'), self.false_search_form_data)
-        self.assertEquals(response.context['news_articles'].count(), 0)
+        self.assertEqual(response.context['news_articles'].count(), 0)
 
     def test_false_search_for_wiki_entry(self):
         response = self.client.get(reverse('search'), self.false_search_form_data)
-        self.assertEquals(response.context['wiki_entries'].count(), 0)
+        self.assertEqual(response.context['wiki_entries'].count(), 0)
 
     def test_false_search_for_forum_post(self):
         response = self.client.get(reverse('search'), self.false_search_form_data)
-        self.assertEquals(response.context['forum_posts'].count(), 0)
+        self.assertEqual(response.context['forum_posts'].count(), 0)

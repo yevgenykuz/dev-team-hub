@@ -1,11 +1,11 @@
-from ckeditor.widgets import CKEditorWidget
 from django import forms
+
 from forum.models import Topic, Post
+from hub.rich_text import RichTextFormField
 
 
 class NewTopicForm(forms.ModelForm):
-    body = forms.CharField(
-        widget=CKEditorWidget(),
+    body = RichTextFormField(
         max_length=5000,
         help_text='The max length of the text is 5000.'
     )
