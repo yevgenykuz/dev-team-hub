@@ -13,9 +13,11 @@
                        data-toggle="tooltip" data-placement="bottom" title="Edit in admin panel"><i
                             class="fas fa-wrench"></i></a>
                 {% endif %}
-                <a href="{% url 'remove_wiki_entry_as_favorite' entry.slug %}" class="badge badge-warning"
-                   data-toggle="tooltip" data-placement="bottom" title="Click to un-favorite"><i
-                        class="fas fa-heart"></i></a>
+                <form method="post" action="{% url 'remove_wiki_entry_as_favorite' entry.slug %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="badge badge-warning border-0" data-toggle="tooltip"
+                            data-placement="bottom" title="Click to un-favorite"><i class="fas fa-heart"></i></button>
+                </form>
             </li>
         {% else %}
             <li class="breadcrumb-item active">[{{ entry.section.name }}] {{ entry.name }}
@@ -24,9 +26,12 @@
                        data-toggle="tooltip" data-placement="bottom" title="Edit in admin panel"><i
                             class="fas fa-wrench"></i></a>
                 {% endif %}
-                <a href="{% url 'add_wiki_entry_as_favorite' entry.slug %}" class="badge badge-warning"
-                   data-toggle="tooltip" data-placement="bottom" title="For quick access from your profile">Mark as
-                    favorite</a>
+                <form method="post" action="{% url 'add_wiki_entry_as_favorite' entry.slug %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="badge badge-warning border-0" data-toggle="tooltip"
+                            data-placement="bottom" title="For quick access from your profile">Mark as favorite
+                    </button>
+                </form>
             </li>
         {% endif %}
     {% else %}
