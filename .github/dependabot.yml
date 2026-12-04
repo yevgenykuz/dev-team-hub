@@ -1,10 +1,25 @@
 version: 2
 updates:
+  # Python packages: Dependabot updates requirements*.in and regenerates the hash-pinned requirements*.txt
   - package-ecosystem: pip
     directory: "/"
     schedule:
       interval: "monthly"
-    reviewers:
+    assignees:
       - "yevgenykuz"
+
+  # GitHub Actions, pinned by commit SHA
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    assignees:
+      - "yevgenykuz"
+
+  # Postgres image in compose.yaml, pinned by digest
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: "monthly"
     assignees:
       - "yevgenykuz"
