@@ -27,9 +27,9 @@ django-js-asset==5.0.0 \
     # via
     #   -r requirements.in
     #   django-prose-editor
-django-prose-editor==0.30.0 \
-    --hash=sha256:3d1e78a6df305e65c6d65439de96cbc04ebcb12bcb04649f09de6257e9466b49 \
-    --hash=sha256:dd3f8a330bd5bffbdc51809054b8914abbf7042ca044d47033b6adbc760a4664
+django-prose-editor==0.32.0 \
+    --hash=sha256:6f648c2025800aa12737fda5f24b7230a8c40d03f5a9389149c1c77ba55381c5 \
+    --hash=sha256:b7379c7f288c9761c422a0e96c25d3974c390baad3378303645d87b5809cf0fb
     # via -r requirements.in
 django-widget-tweaks==1.7.0 \
     --hash=sha256:0042d53f3a281e948595f87cb465fa173d0281066c781ccef67fdb8e94cdce90 \
