@@ -8,9 +8,9 @@ asgiref==3.13.0 \
     --hash=sha256:034cc8cbf72d00553b4be256703ac545120b4e50af13b49dec99da899aeeecb4 \
     --hash=sha256:f9596a2434512686473d50f96ff6207fbba49ae1a785dfac614df4aeb085674d
     # via django
-dj-database-url==3.1.2 \
-    --hash=sha256:544e015fee3efa5127a1eb1cca465f4ace578265b3671fe61d0ed7dbafb5ec8a \
-    --hash=sha256:63c20e4bbaa51690dfd4c8d189521f6bf6bc9da9fcdb23d95d2ee8ee87f9ec62
+dj-database-url==3.2.0 \
+    --hash=sha256:4b8447805ee605ed2bc39fbf98a9d72425817501f5e3e54a5a5ad99323b376cf \
+    --hash=sha256:d610ee672c4648e2daa404c61e57bc60eb54440da188dfa9959df8516acc321e
     # via -r requirements.in
 django==6.1.4 \
     --hash=sha256:15426d60693e8d1cdeb73cbbb776a2222a6953cf9e16de32e303bd9581e3cbef \
@@ -27,13 +27,13 @@ django-js-asset==5.0.0 \
     # via
     #   -r requirements.in
     #   django-prose-editor
-django-prose-editor==0.30.0 \
-    --hash=sha256:3d1e78a6df305e65c6d65439de96cbc04ebcb12bcb04649f09de6257e9466b49 \
-    --hash=sha256:dd3f8a330bd5bffbdc51809054b8914abbf7042ca044d47033b6adbc760a4664
+django-prose-editor==0.32.0 \
+    --hash=sha256:6f648c2025800aa12737fda5f24b7230a8c40d03f5a9389149c1c77ba55381c5 \
+    --hash=sha256:b7379c7f288c9761c422a0e96c25d3974c390baad3378303645d87b5809cf0fb
     # via -r requirements.in
-django-widget-tweaks==1.6.0 \
-    --hash=sha256:499d0f48958b14f0bfbd862467c71681e4dfc815de97069a5b6e8002fabca074 \
-    --hash=sha256:4c53824ae0b44f89c0a0011eada8d656647384c0dd34ba96663e47b4bd6dadbd
+django-widget-tweaks==1.7.0 \
+    --hash=sha256:0042d53f3a281e948595f87cb465fa173d0281066c781ccef67fdb8e94cdce90 \
+    --hash=sha256:e218a91ea6ee287fe441d8ef601db1f847ab6bb4b3b655a4425d661325724dea
     # via -r requirements.in
 nh3==0.3.8 \
     --hash=sha256:088eddcb226811214be26cd8077e8aaee6b93561db9eb2c39dc1af29e9b9c4f6 \
